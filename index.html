@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>《十二星座吵架模擬器》ARCADE EDITION｜熱血像素對戰</title>
-  <meta name="description" content="熱血物語 × 街頭霸王像素格鬥風！選擇男女十二星座、交往年資與導火線，用遊戲手把出招對話攻擊對方！生成吵架破壞力、冷戰傾向、溝通盲點、和好攻略與少甫老師毒舌評語。" />
+  <title>《十二星座吵架模擬器》GAME BOY EDITION｜掌機像素對戰</title>
+  <meta name="description" content="經典 Game Boy 掌機造型！選擇男女十二星座、交往年資與導火線，用掌機十字鍵與 A/B 鍵發射對話攻擊！生成吵架破壞力、冷戰傾向、溝通盲點、和好攻略與少甫老師毒舌評語。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -13,293 +13,324 @@
 <body>
   <div class="crt-scanlines"></div>
 
-  <div class="app-shell">
-    <!-- ARCADE HEADER -->
-    <header class="arcade-header">
-      <div class="arcade-marquee">
-        <span class="coin-blink">INSERT COIN</span>
-        <span class="marquee-tag">12 ZODIAC FIGHTER II</span>
+  <div class="gb-wrapper">
+    <!-- CLASSIC GAME BOY CONSOLE SHELL -->
+    <div class="gb-console">
+      <!-- Top Cartridge Groove & Power Switch -->
+      <div class="gb-top-ridge">
+        <span class="gb-off-on">◀ OFF·ON ▶</span>
+        <span class="gb-model-badge">ZODIAC BOY COLOR</span>
       </div>
-      <h1 class="pixel-title">《十二星座吵架模擬器》</h1>
-      <p class="pixel-subtitle">街頭霸王選角 × 熱血對話攻擊｜手把出招 K.O. 對方</p>
-    </header>
 
-    <!-- STEP 1: STREET FIGHTER II PLAYER SELECT -->
-    <main id="screen-setup" class="screen active">
-      <section class="pixel-panel sf2-select-panel">
-        <!-- SF2 Top Bar -->
-        <div class="sf2-top-bar">
-          <span class="sf2-p-tag p1">1P</span>
-          <span class="sf2-header-text">PLAYER SELECT</span>
-          <span class="sf2-p-tag p2">2P</span>
+      <!-- Dark Screen Bezel -->
+      <div class="gb-bezel">
+        <div class="gb-bezel-header">
+          <span class="gb-bezel-line"></span>
+          <span class="gb-bezel-text">DOT MATRIX WITH STEREO SOUND</span>
+          <span class="gb-bezel-line"></span>
         </div>
 
-        <!-- SF2 Big Portraits + Constellation Map -->
-        <div class="sf2-showcase">
-          <div class="sf2-portrait-col p1">
-            <div class="sf2-portrait-frame p1">
-              <div id="preview-p1-sprite" class="sprite-box sprite-showcase"></div>
-            </div>
-            <div id="preview-p1-label" class="sf2-fighter-name p1">♏ 天蠍座</div>
-            <div id="preview-p1-flag" class="sf2-flag-badge">💧 水象 ♂</div>
+        <div class="gb-screen-row">
+          <div class="gb-battery-col">
+            <span class="gb-led"></span>
+            <span class="gb-battery-txt">BATTERY</span>
           </div>
 
-          <div class="sf2-map-center">
-            <div class="sf2-world-map">
-              <div class="map-ping p1"></div>
-              <div class="map-ping p2"></div>
-              <span class="map-vs-text">VS</span>
-            </div>
-            <button id="btn-random-setup" class="pixel-btn btn-yellow btn-xs" type="button">🎲 RANDOM</button>
-          </div>
-
-          <div class="sf2-portrait-col p2">
-            <div class="sf2-portrait-frame p2">
-              <div id="preview-p2-sprite" class="sprite-box sprite-showcase flip-x"></div>
-            </div>
-            <div id="preview-p2-label" class="sf2-fighter-name p2">♊ 雙子座</div>
-            <div id="preview-p2-flag" class="sf2-flag-badge">🌪️ 風象 ♀</div>
-          </div>
-        </div>
-
-        <!-- Active Slot + Gender Bar -->
-        <div class="sf2-control-strip">
-          <div class="slot-switch" id="slot-switch">
-            <button type="button" class="slot-btn p1 selected" data-slot="p1">選擇 1P (你)</button>
-            <button type="button" class="slot-btn p2" data-slot="p2">選擇 2P (對方)</button>
-          </div>
-          <div class="gender-toggle" id="active-gender-toggle">
-            <button type="button" class="gender-btn selected" data-gender="male">♂ 男</button>
-            <button type="button" class="gender-btn" data-gender="female">♀ 女</button>
-          </div>
-        </div>
-
-        <!-- Shared SF2 12-Zodiac Grid -->
-        <div id="shared-sign-grid" class="sf2-zodiac-grid"></div>
-
-        <!-- Stage & Trigger -->
-        <div class="select-block">
-          <div class="select-title">▶ STAGE：交往階段</div>
-          <div class="chip-group" id="stage-chips"></div>
-        </div>
-
-        <div class="select-block">
-          <div class="select-title">▶ TRIGGER：今天為什麼開戰？</div>
-          <div class="scenario-list" id="scenario-list"></div>
-        </div>
-
-        <button id="btn-start-chat" class="pixel-btn btn-fight btn-lg" type="button">
-          ⚔️ FIGHT! 進入對戰聊天室
-        </button>
-      </section>
-    </main>
-
-    <!-- STEP 2: STREET FIGHTER ARENA + GAMEPAD + CHAT -->
-    <main id="screen-chat" class="screen">
-      <section class="pixel-panel battle-panel">
-        <div class="battle-top-nav">
-          <button id="btn-back-setup" class="pixel-btn btn-dark btn-xs" type="button">◀ 換角</button>
-          <div class="round-banner">ROUND <span id="chat-round-text">1/3</span></div>
-          <div id="chat-stage-badge" class="stage-pill">交往三年</div>
-        </div>
-
-        <!-- Street Fighter HUD -->
-        <div class="sf-hud">
-          <div class="hud-side p1">
-            <div class="hud-name-row">
-              <span id="hud-p1-name" class="hud-name">♏ 天蠍座</span>
-              <span class="hud-hp-num" id="hud-p1-hp-text">HP 100%</span>
-            </div>
-            <div class="sf-hp-track">
-              <div id="hud-p1-hp" class="sf-hp-fill p1" style="width: 100%"></div>
-            </div>
-          </div>
-
-          <div class="hud-ko-box">KO</div>
-
-          <div class="hud-side p2">
-            <div class="hud-name-row">
-              <span class="hud-hp-num" id="hud-p2-hp-text">HP 100%</span>
-              <span id="hud-p2-name" class="hud-name">♊ 雙子座</span>
-            </div>
-            <div class="sf-hp-track reverse">
-              <div id="hud-p2-hp" class="sf-hp-fill p2" style="width: 100%"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Visual Pixel Arena with Flying Dialogue Projectiles -->
-        <div id="battle-stage" class="battle-stage">
-          <div id="battle-callout" class="battle-callout hidden">FIGHT!</div>
-          <div id="projectile-layer" class="projectile-layer"></div>
-          <div class="stage-fighters">
-            <div id="arena-p1-wrap" class="arena-fighter p1">
-              <div id="arena-p1-sprite" class="sprite-box sprite-arena"></div>
-              <div id="p1-float-dmg" class="float-dmg hidden"></div>
-            </div>
-            <div id="arena-p2-wrap" class="arena-fighter p2">
-              <div id="arena-p2-sprite" class="sprite-box sprite-arena flip-x"></div>
-              <div id="p2-float-dmg" class="float-dmg hidden"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Secondary Tension Meters -->
-        <div class="tension-bar-wrap">
-          <div class="meter-item">
-            <div class="meter-head">
-              <span>🔥 戰火破壞力</span>
-              <span id="meter-heat-val">40%</span>
-            </div>
-            <div class="meter-track">
-              <div id="meter-heat-fill" class="meter-fill heat" style="width: 40%"></div>
-            </div>
-          </div>
-          <div class="meter-item">
-            <div class="meter-head">
-              <span>🧊 冷戰冰凍值</span>
-              <span id="meter-cold-val">32%</span>
-            </div>
-            <div class="meter-track">
-              <div id="meter-cold-fill" class="meter-fill cold" style="width: 32%"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Chat Log -->
-        <div id="chat-partner-status" class="chat-status-strip">2P 雙子座 正在線上...</div>
-        <div id="chat-messages" class="chat-messages"></div>
-
-        <!-- Inner OS -->
-        <div id="inner-os-banner" class="inner-os-banner hidden">
-          <span class="os-tag">內心OS</span>
-          <span id="inner-os-text"></span>
-        </div>
-
-        <!-- Command List + Retro Gamepad -->
-        <div id="chat-controls" class="chat-controls">
-          <div class="controls-label">⚡ 用手把十字鍵選對話，按 [A] 發射對話攻擊！</div>
-          <div id="reply-options" class="reply-options"></div>
-
-          <!-- Retro Arcade Gamepad -->
-          <div id="arcade-gamepad" class="arcade-gamepad">
-            <div class="dpad">
-              <button type="button" id="pad-up" class="dpad-btn up" title="上一個選項">▲</button>
-              <button type="button" id="pad-left" class="dpad-btn left" title="上一個選項">◀</button>
-              <div class="dpad-center"></div>
-              <button type="button" id="pad-right" class="dpad-btn right" title="下一個選項">▶</button>
-              <button type="button" id="pad-down" class="dpad-btn down" title="下一個選項">▼</button>
-            </div>
-            <div class="pad-mid-info">
-              <div class="pad-brand">STAR-PAD</div>
-              <div class="pad-hint">↑↓ 選招 ・ A 攻擊</div>
-            </div>
-            <div class="ab-buttons">
-              <div class="ab-wrap">
-                <button type="button" id="pad-b" class="ab-btn b-btn">B</button>
-                <span>隨機</span>
+          <!-- LCD SCREEN -->
+          <div class="gb-lcd">
+            <header class="lcd-header">
+              <div class="arcade-marquee">
+                <span class="coin-blink">INSERT COIN</span>
+                <span class="marquee-tag">12 ZODIAC FIGHTER</span>
               </div>
-              <div class="ab-wrap">
-                <button type="button" id="pad-a" class="ab-btn a-btn">A</button>
-                <span>攻擊!</span>
-              </div>
+              <h1 class="pixel-title">《十二星座吵架模擬器》</h1>
+            </header>
+
+            <!-- STEP 1: SF2 PLAYER SELECT -->
+            <main id="screen-setup" class="screen active">
+              <section class="sf2-select-panel">
+                <div class="sf2-top-bar">
+                  <span class="sf2-p-tag p1">1P</span>
+                  <span class="sf2-header-text">PLAYER SELECT</span>
+                  <span class="sf2-p-tag p2">2P</span>
+                </div>
+
+                <div class="sf2-showcase">
+                  <div class="sf2-portrait-col p1">
+                    <div class="sf2-portrait-frame p1">
+                      <div id="preview-p1-sprite" class="sprite-box sprite-showcase"></div>
+                    </div>
+                    <div id="preview-p1-label" class="sf2-fighter-name p1">♏ 天蠍座</div>
+                    <div id="preview-p1-flag" class="sf2-flag-badge">💧 水象 ♂</div>
+                  </div>
+
+                  <div class="sf2-map-center">
+                    <div class="sf2-world-map">
+                      <div class="map-ping p1"></div>
+                      <div class="map-ping p2"></div>
+                      <span class="map-vs-text">VS</span>
+                    </div>
+                    <button id="btn-random-setup" class="pixel-btn btn-yellow btn-xs" type="button">🎲 隨機</button>
+                  </div>
+
+                  <div class="sf2-portrait-col p2">
+                    <div class="sf2-portrait-frame p2">
+                      <div id="preview-p2-sprite" class="sprite-box sprite-showcase flip-x"></div>
+                    </div>
+                    <div id="preview-p2-label" class="sf2-fighter-name p2">♊ 雙子座</div>
+                    <div id="preview-p2-flag" class="sf2-flag-badge">🌪️ 風象 ♀</div>
+                  </div>
+                </div>
+
+                <div class="sf2-control-strip">
+                  <div class="slot-switch" id="slot-switch">
+                    <button type="button" class="slot-btn p1 selected" data-slot="p1">選 1P (你)</button>
+                    <button type="button" class="slot-btn p2" data-slot="p2">選 2P (對方)</button>
+                  </div>
+                  <div class="gender-toggle" id="active-gender-toggle">
+                    <button type="button" class="gender-btn selected" data-gender="male">♂ 男</button>
+                    <button type="button" class="gender-btn" data-gender="female">♀ 女</button>
+                  </div>
+                </div>
+
+                <div id="shared-sign-grid" class="sf2-zodiac-grid"></div>
+
+                <div class="select-block">
+                  <div class="select-title">▶ STAGE：交往階段</div>
+                  <div class="chip-group" id="stage-chips"></div>
+                </div>
+
+                <div class="select-block">
+                  <div class="select-title">▶ TRIGGER：吵架導火線</div>
+                  <div class="scenario-list" id="scenario-list"></div>
+                </div>
+
+                <button id="btn-start-chat" class="pixel-btn btn-fight btn-lg" type="button">
+                  ⚔️ PRESS START / FIGHT!
+                </button>
+              </section>
+            </main>
+
+            <!-- STEP 2: PK ARENA + CHAT -->
+            <main id="screen-chat" class="screen">
+              <section class="battle-panel">
+                <div class="battle-top-nav">
+                  <button id="btn-back-setup" class="pixel-btn btn-dark btn-xs" type="button">◀ 換角</button>
+                  <div class="round-banner">ROUND <span id="chat-round-text">1/3</span></div>
+                  <div id="chat-stage-badge" class="stage-pill">交往三年</div>
+                </div>
+
+                <div class="sf-hud">
+                  <div class="hud-side p1">
+                    <div class="hud-name-row">
+                      <span id="hud-p1-name" class="hud-name">♏ 天蠍座</span>
+                      <span class="hud-hp-num" id="hud-p1-hp-text">HP 100%</span>
+                    </div>
+                    <div class="sf-hp-track">
+                      <div id="hud-p1-hp" class="sf-hp-fill p1" style="width: 100%"></div>
+                    </div>
+                  </div>
+                  <div class="hud-ko-box">KO</div>
+                  <div class="hud-side p2">
+                    <div class="hud-name-row">
+                      <span class="hud-hp-num" id="hud-p2-hp-text">HP 100%</span>
+                      <span id="hud-p2-name" class="hud-name">♊ 雙子座</span>
+                    </div>
+                    <div class="sf-hp-track reverse">
+                      <div id="hud-p2-hp" class="sf-hp-fill p2" style="width: 100%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="battle-stage" class="battle-stage">
+                  <div id="battle-callout" class="battle-callout hidden">FIGHT!</div>
+                  <div id="projectile-layer" class="projectile-layer"></div>
+                  <div class="stage-fighters">
+                    <div id="arena-p1-wrap" class="arena-fighter p1">
+                      <div id="arena-p1-sprite" class="sprite-box sprite-arena"></div>
+                      <div id="p1-float-dmg" class="float-dmg hidden"></div>
+                    </div>
+                    <div id="arena-p2-wrap" class="arena-fighter p2">
+                      <div id="arena-p2-sprite" class="sprite-box sprite-arena flip-x"></div>
+                      <div id="p2-float-dmg" class="float-dmg hidden"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tension-bar-wrap">
+                  <div class="meter-item">
+                    <div class="meter-head">
+                      <span>🔥 破壞力</span>
+                      <span id="meter-heat-val">40%</span>
+                    </div>
+                    <div class="meter-track">
+                      <div id="meter-heat-fill" class="meter-fill heat" style="width: 40%"></div>
+                    </div>
+                  </div>
+                  <div class="meter-item">
+                    <div class="meter-head">
+                      <span>🧊 冷戰值</span>
+                      <span id="meter-cold-val">32%</span>
+                    </div>
+                    <div class="meter-track">
+                      <div id="meter-cold-fill" class="meter-fill cold" style="width: 32%"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="chat-partner-status" class="chat-status-strip">2P 雙子座 正在線上...</div>
+                <div id="chat-messages" class="chat-messages"></div>
+
+                <div id="inner-os-banner" class="inner-os-banner hidden">
+                  <span class="os-tag">內心OS</span>
+                  <span id="inner-os-text"></span>
+                </div>
+
+                <div id="chat-controls" class="chat-controls">
+                  <div class="controls-label">⚡ 用下方掌機十字鍵選對話，按 [A] 攻擊！</div>
+                  <div id="reply-options" class="reply-options"></div>
+                  <div class="custom-reply-row">
+                    <input id="custom-reply-input" type="text" maxlength="80" placeholder="或輸入自創必殺技台詞..." />
+                    <button id="btn-send-custom" class="pixel-btn btn-yellow btn-sm" type="button">出招!</button>
+                  </div>
+                </div>
+
+                <div id="chat-finish-bar" class="chat-finish-bar hidden">
+                  <button id="btn-view-report" class="pixel-btn btn-fight btn-lg" type="button">
+                    🏆 K.O.! 按 [A] 或點此看戰報
+                  </button>
+                </div>
+              </section>
+            </main>
+
+            <!-- STEP 3: KO RESULT -->
+            <main id="screen-result" class="screen">
+              <section class="result-wrapper">
+                <div class="lcd-box result-hero-card">
+                  <div class="ko-result-banner">K.O. MATCH RESULT</div>
+                  <div class="result-fighters-row">
+                    <div class="res-fighter">
+                      <div id="res-p1-sprite" class="sprite-box sprite-md"></div>
+                      <span id="res-my-sign" class="match-pill p1-pill">♏ 天蠍座</span>
+                    </div>
+                    <div class="match-vs">VS</div>
+                    <div class="res-fighter">
+                      <div id="res-p2-sprite" class="sprite-box sprite-md flip-x"></div>
+                      <span id="res-partner-sign" class="match-pill p2-pill">♊ 雙子座</span>
+                    </div>
+                  </div>
+                  <div id="res-context-tag" class="res-context-tag">交往三年｜導火線：對方突然已讀不回</div>
+                  <div id="res-verdict-title" class="res-verdict-title">雙輸核彈級冰河期</div>
+                  <div id="res-verdict-sub" class="res-verdict-sub">嘴上互不相讓，心裡同時把門鎖死</div>
+
+                  <div class="stats-grid">
+                    <div class="stat-box danger">
+                      <div class="stat-label">💥 吵架破壞力</div>
+                      <div class="stat-value"><span id="res-damage-score">88</span><small>%</small></div>
+                      <div class="stat-bar"><div id="res-damage-bar" class="stat-bar-fill danger"></div></div>
+                      <div id="res-damage-tag" class="stat-tag">核彈級毀滅</div>
+                    </div>
+                    <div class="stat-box ice">
+                      <div class="stat-label">🧊 冷戰傾向</div>
+                      <div class="stat-value"><span id="res-cold-score">76</span><small>%</small></div>
+                      <div class="stat-bar"><div id="res-cold-bar" class="stat-bar-fill ice"></div></div>
+                      <div id="res-cold-tag" class="stat-tag">預計冷戰 3 天</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="lcd-box report-card">
+                  <h3 class="report-heading">🔍 溝通盲點 / WEAKNESS</h3>
+                  <p id="res-blindspot" class="report-text"></p>
+                </div>
+
+                <div class="lcd-box report-card">
+                  <h3 class="report-heading">🕊️ 和好攻略 / CONTINUE?</h3>
+                  <div id="res-reconcile" class="report-text"></div>
+                  <div class="magic-line-box">
+                    <span class="magic-label">💡 推薦破冰必殺技台詞</span>
+                    <p id="res-magic-line" class="magic-line"></p>
+                  </div>
+                </div>
+
+                <div class="lcd-box shaofu-card">
+                  <div class="shaofu-header">
+                    <img src="./assets/shaofu-pixel.jpg" alt="少甫老師像素頭像" class="shaofu-pixel-img" />
+                    <div>
+                      <h3 class="report-heading shaofu-title">🕶️ 少甫老師的毒舌評語</h3>
+                      <div class="shaofu-sub">ARCADE SENSEI VERDICT</div>
+                    </div>
+                  </div>
+                  <blockquote id="res-shaofu-quote" class="shaofu-quote"></blockquote>
+                </div>
+
+                <div class="lcd-box share-actions-card">
+                  <div class="share-title">📲 社群傳播戰報 / SHARE</div>
+                  <div class="share-btn-row">
+                    <button id="btn-download-card" class="pixel-btn btn-fight" type="button">🖼️ 下載戰報圖卡</button>
+                    <button id="btn-copy-text" class="pixel-btn btn-cyan" type="button">📋 複製戰報文案</button>
+                  </div>
+                  <div id="copy-toast" class="copy-toast hidden">已複製！快去 Threads / IG 開戰 🔥</div>
+                  <div class="retry-row">
+                    <button id="btn-replay-same" class="pixel-btn btn-dark" type="button">🔄 投幣再打一場</button>
+                    <button id="btn-reset-all" class="pixel-btn btn-dark" type="button">✨ 回選角畫面</button>
+                  </div>
+                </div>
+              </section>
+            </main>
+          </div>
+        </div>
+
+        <div class="gb-logo-row">
+          <span class="gb-brand-text">GAME BOY</span>
+          <span class="gb-tm">TM</span>
+        </div>
+      </div>
+
+      <!-- PHYSICAL GAME BOY CONTROLS -->
+      <div class="gb-controls-deck">
+        <div class="gb-main-controls">
+          <!-- Classic Black Cross D-Pad -->
+          <div class="gb-dpad">
+            <button type="button" id="pad-up" class="gb-dpad-arm up" title="上">▲</button>
+            <button type="button" id="pad-left" class="gb-dpad-arm left" title="左">◀</button>
+            <div class="gb-dpad-pivot"><span class="gb-dpad-indent"></span></div>
+            <button type="button" id="pad-right" class="gb-dpad-arm right" title="右">▶</button>
+            <button type="button" id="pad-down" class="gb-dpad-arm down" title="下">▼</button>
+          </div>
+
+          <!-- Classic Angled Magenta B & A Buttons -->
+          <div class="gb-ab-group">
+            <div class="gb-ab-slot">
+              <button type="button" id="pad-b" class="gb-round-btn" title="隨機 / 返回">B</button>
+              <span class="gb-btn-label">B</span>
+            </div>
+            <div class="gb-ab-slot up-shift">
+              <button type="button" id="pad-a" class="gb-round-btn" title="確認 / 出招攻擊">A</button>
+              <span class="gb-btn-label">A</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SELECT & START + Speaker Grille -->
+        <div class="gb-bottom-row">
+          <div class="gb-sys-buttons">
+            <div class="gb-pill-wrap">
+              <button type="button" id="pad-select" class="gb-pill-btn" title="切換 1P/2P 或 換角"></button>
+              <span>SELECT</span>
+            </div>
+            <div class="gb-pill-wrap">
+              <button type="button" id="pad-start" class="gb-pill-btn" title="開始對戰 / 再來一局"></button>
+              <span>START</span>
             </div>
           </div>
 
-          <div class="custom-reply-row">
-            <input id="custom-reply-input" type="text" maxlength="80" placeholder="或輸入自創必殺技台詞..." />
-            <button id="btn-send-custom" class="pixel-btn btn-yellow btn-sm" type="button">出招!</button>
+          <div class="gb-speaker" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
           </div>
         </div>
-
-        <!-- Finish CTA -->
-        <div id="chat-finish-bar" class="chat-finish-bar hidden">
-          <button id="btn-view-report" class="pixel-btn btn-fight btn-lg" type="button">
-            🏆 K.O.! 查看戰報 &amp; 少甫老師毒舌總評
-          </button>
-        </div>
-      </section>
-    </main>
-
-    <!-- STEP 3: KO RESULT REPORT -->
-    <main id="screen-result" class="screen">
-      <section class="result-wrapper">
-        <div class="pixel-panel result-hero-card">
-          <div class="ko-result-banner">K.O. MATCH RESULT</div>
-          <div class="result-fighters-row">
-            <div class="res-fighter">
-              <div id="res-p1-sprite" class="sprite-box sprite-md"></div>
-              <span id="res-my-sign" class="match-pill p1-pill">♏ 天蠍座</span>
-            </div>
-            <div class="match-vs">VS</div>
-            <div class="res-fighter">
-              <div id="res-p2-sprite" class="sprite-box sprite-md flip-x"></div>
-              <span id="res-partner-sign" class="match-pill p2-pill">♊ 雙子座</span>
-            </div>
-          </div>
-          <div id="res-context-tag" class="res-context-tag">交往三年｜導火線：對方突然已讀不回</div>
-          <div id="res-verdict-title" class="res-verdict-title">雙輸核彈級冰河期</div>
-          <div id="res-verdict-sub" class="res-verdict-sub">嘴上互不相讓，心裡同時把門鎖死</div>
-
-          <div class="stats-grid">
-            <div class="stat-box danger">
-              <div class="stat-label">💥 吵架破壞力</div>
-              <div class="stat-value"><span id="res-damage-score">88</span><small>%</small></div>
-              <div class="stat-bar"><div id="res-damage-bar" class="stat-bar-fill danger"></div></div>
-              <div id="res-damage-tag" class="stat-tag">核彈級毀滅</div>
-            </div>
-            <div class="stat-box ice">
-              <div class="stat-label">🧊 冷戰傾向</div>
-              <div class="stat-value"><span id="res-cold-score">76</span><small>%</small></div>
-              <div class="stat-bar"><div id="res-cold-bar" class="stat-bar-fill ice"></div></div>
-              <div id="res-cold-tag" class="stat-tag">預計冷戰 3 天</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="pixel-panel report-card">
-          <h3 class="report-heading">🔍 溝通盲點 / WEAKNESS</h3>
-          <p id="res-blindspot" class="report-text"></p>
-        </div>
-
-        <div class="pixel-panel report-card">
-          <h3 class="report-heading">🕊️ 和好攻略 / CONTINUE?</h3>
-          <div id="res-reconcile" class="report-text"></div>
-          <div class="magic-line-box">
-            <span class="magic-label">💡 推薦破冰必殺技台詞</span>
-            <p id="res-magic-line" class="magic-line"></p>
-          </div>
-        </div>
-
-        <div class="pixel-panel shaofu-card">
-          <div class="shaofu-header">
-            <img src="./assets/shaofu-pixel.jpg" alt="少甫老師像素頭像" class="shaofu-pixel-img" />
-            <div>
-              <h3 class="report-heading shaofu-title">🕶️ 少甫老師的毒舌評語</h3>
-              <div class="shaofu-sub">ARCADE SENSEI VERDICT</div>
-            </div>
-          </div>
-          <blockquote id="res-shaofu-quote" class="shaofu-quote"></blockquote>
-        </div>
-
-        <div class="pixel-panel share-actions-card">
-          <div class="share-title">📲 社群傳播戰報 / SHARE</div>
-          <div class="share-btn-row">
-            <button id="btn-download-card" class="pixel-btn btn-fight" type="button">🖼️ 下載像素戰報圖卡</button>
-            <button id="btn-copy-text" class="pixel-btn btn-cyan" type="button">📋 複製戰報文案</button>
-          </div>
-          <div id="copy-toast" class="copy-toast hidden">已複製！快去 Threads / IG 開戰 🔥</div>
-          <div class="retry-row">
-            <button id="btn-replay-same" class="pixel-btn btn-dark" type="button">🔄 投幣再打一場</button>
-            <button id="btn-reset-all" class="pixel-btn btn-dark" type="button">✨ 回選角畫面</button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="app-footer">
-      <p>ARCADE LOVE SIMULATOR © 2026｜吵架傷 HP，和好靠智慧 ✨</p>
-    </footer>
+      </div>
+    </div>
   </div>
 
   <canvas id="share-canvas" width="1080" height="1350" style="display: none;"></canvas>

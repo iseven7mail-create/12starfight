@@ -64,6 +64,328 @@ body::before {
   padding: 14px 12px 36px;
 }
 
+/* GAME BOY HANDHELD CONSOLE SHELL */
+.gb-wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 540px;
+  margin: 10px auto 24px;
+  padding: 0 8px;
+}
+
+.gb-console {
+  background: linear-gradient(160deg, #dfdcd4 0%, #cbc6bb 60%, #b5afa3 100%);
+  border: 3px solid #222;
+  border-radius: 18px 18px 64px 18px;
+  padding: 12px 14px 20px;
+  box-shadow:
+    inset 4px 4px 0 rgba(255, 255, 255, 0.7),
+    inset -5px -5px 0 rgba(0, 0, 0, 0.25),
+    0 18px 45px rgba(0, 0, 0, 0.75);
+  color: #1e293b;
+}
+
+.gb-top-ridge {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px 8px;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.14);
+  margin-bottom: 10px;
+}
+
+.gb-off-on {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: #64748b;
+  background: rgba(0, 0, 0, 0.08);
+  padding: 3px 6px;
+  border-radius: 999px;
+}
+
+.gb-model-badge {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: #312e81;
+  letter-spacing: 0.04em;
+}
+
+/* Screen Bezel */
+.gb-bezel {
+  background: linear-gradient(180deg, #565a66 0%, #3f424c 100%);
+  border: 3px solid #222;
+  border-radius: 12px 12px 36px 12px;
+  padding: 10px 12px 10px;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.15),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.gb-bezel-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.gb-bezel-line {
+  flex: 1;
+  height: 3px;
+  background: linear-gradient(180deg, #7c2d12 0 1px, #1e3a8a 2px 3px);
+}
+
+.gb-bezel-text {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.gb-screen-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.gb-battery-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 24px;
+  flex-shrink: 0;
+}
+
+.gb-led {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 1px solid #450a0a;
+  box-shadow: 0 0 8px #ef4444, 0 0 14px rgba(239, 68, 68, 0.8);
+}
+
+.gb-battery-txt {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 5px;
+  color: #cbd5e1;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 0.08em;
+}
+
+/* LCD Screen */
+.gb-lcd {
+  flex: 1;
+  min-width: 0;
+  background: #0d0c1d;
+  border: 3px solid #111;
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.85);
+  padding: 10px 8px;
+  color: var(--text-main);
+  max-height: 540px;
+  overflow-y: auto;
+}
+
+.lcd-header {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.gb-logo-row {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  margin-top: 8px;
+  padding-left: 32px;
+}
+
+.gb-brand-text {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  font-style: italic;
+  color: #cbd5e1;
+  letter-spacing: 0.04em;
+}
+
+.gb-tm {
+  font-size: 7px;
+  font-weight: 900;
+  color: #94a3b8;
+}
+
+/* Physical Game Boy Controls Deck */
+.gb-controls-deck {
+  padding: 18px 8px 4px;
+}
+
+.gb-main-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+}
+
+/* Classic Black Cross D-Pad */
+.gb-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 30px);
+  grid-template-rows: repeat(3, 30px);
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35));
+}
+
+.gb-dpad-arm {
+  background: #1f2937;
+  border: 2px solid #09090b;
+  color: #64748b;
+  font-size: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.gb-dpad-arm:active {
+  background: #111827;
+  color: #facc15;
+  transform: translateY(1px);
+}
+
+.gb-dpad-arm.up { grid-column: 2; grid-row: 1; border-bottom: none; border-radius: 4px 4px 0 0; }
+.gb-dpad-arm.left { grid-column: 1; grid-row: 2; border-right: none; border-radius: 4px 0 0 4px; }
+.gb-dpad-pivot {
+  grid-column: 2;
+  grid-row: 2;
+  background: #1f2937;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gb-dpad-indent {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0f172a, #1f2937);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.7);
+}
+.gb-dpad-arm.right { grid-column: 3; grid-row: 2; border-left: none; border-radius: 0 4px 4px 0; }
+.gb-dpad-arm.down { grid-column: 2; grid-row: 3; border-top: none; border-radius: 0 0 4px 4px; }
+
+/* Magenta Round B & A Buttons */
+.gb-ab-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transform: rotate(-16deg);
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 999px;
+}
+
+.gb-ab-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.gb-ab-slot.up-shift {
+  transform: translateY(-6px);
+}
+
+.gb-round-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #4a0422;
+  background: radial-gradient(circle at 35% 30%, #db2777, #9d174d 75%);
+  color: #fce7f3;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.35),
+    0 4px 0 #3b071b;
+}
+
+.gb-round-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #3b071b;
+}
+
+.gb-btn-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: #312e81;
+}
+
+/* SELECT / START & Speaker Grille */
+.gb-bottom-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding: 0 12px;
+}
+
+.gb-sys-buttons {
+  display: flex;
+  gap: 18px;
+  margin-left: 36px;
+}
+
+.gb-pill-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transform: rotate(-22deg);
+}
+
+.gb-pill-btn {
+  width: 38px;
+  height: 12px;
+  border-radius: 999px;
+  border: 2px solid #1e293b;
+  background: #64748b;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #1e293b;
+}
+
+.gb-pill-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.gb-pill-wrap span {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  color: #312e81;
+}
+
+.gb-speaker {
+  display: flex;
+  gap: 6px;
+  transform: rotate(-28deg);
+  padding-right: 6px;
+}
+
+.gb-speaker span {
+  width: 5px;
+  height: 36px;
+  border-radius: 999px;
+  background: #57534e;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.7), 1px 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.lcd-box {
+  background: rgba(18, 17, 38, 0.92);
+  border: 3px solid #4b4780;
+  padding: 12px;
+}
+
 /* Arcade Header */
 .arcade-header {
   text-align: center;
