@@ -53,11 +53,13 @@ window.ZodiacSim.generateAndDownloadShareCard = async function generateAndDownlo
   const W = 1080;
   const H = 1350;
 
-  const [maleSheet, femaleSheet, shaofuImg] = await Promise.all([
-    loadImage('./assets/zodiac-male-sheet.jpg'),
-    loadImage('./assets/zodiac-female-sheet.jpg'),
+  const { loadTransparentSheet } = window.ZodiacSim;
+  const [maleUrl, femaleUrl, shaofuImg] = await Promise.all([
+    loadTransparentSheet('./assets/zodiac-male-sheet.jpg'),
+    loadTransparentSheet('./assets/zodiac-female-sheet.jpg'),
     loadImage('./assets/shaofu-pixel.jpg')
   ]);
+  const [maleSheet, femaleSheet] = await Promise.all([loadImage(maleUrl), loadImage(femaleUrl)]);
 
   // Arcade Dark Background
   ctx.fillStyle = '#0d0c1d';

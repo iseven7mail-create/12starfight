@@ -5,11 +5,20 @@ const {
   SCENARIOS,
   getStageById,
   getScenarioById,
+  loadTransparentSheet,
   analyzeFight,
   generateAndDownloadShareCard
 } = window.ZodiacSim;
 
+const ELEMENT_ICON = {
+  火象: '🔥',
+  土象: '🪨',
+  風象: '🌪️',
+  水象: '💧'
+};
+
 const state = {
+  activeSlot: 'p1',
   mySignId: 'scorpio',
   myGender: 'male',
   partnerSignId: 'gemini',
@@ -18,13 +27,19 @@ const state = {
   scenarioId: 'read_no_reply',
   round: 0,
   maxRounds: 3,
+  cursorIndex: 0,
+  currentOptions: [],
   heat: 35,
   cold: 25,
   p1Hp: 100,
   p2Hp: 100,
   tonesUsed: [],
   isWaitingReply: false,
-  lastReport: null
+  lastReport: null,
+  sheets: {
+    male: './assets/zodiac-male-sheet.jpg',
+    female: './assets/zodiac-female-sheet.jpg'
+  }
 };
 
 const screens = {
@@ -34,16 +49,15 @@ const screens = {
 };
 
 const els = {
-  mySignGrid: document.getElementById('my-sign-grid'),
-  partnerSignGrid: document.getElementById('partner-sign-grid'),
-  myGenderToggle: document.getElementById('my-gender-toggle'),
-  partnerGenderToggle: document.getElementById('partner-gender-toggle'),
-  mySignPreview: document.getElementById('my-sign-preview'),
-  partnerSignPreview: document.getElementById('partner-sign-preview'),
+  sharedSignGrid: document.getElementById('shared-sign-grid'),
+  slotSwitch: document.getElementById('slot-switch'),
+  activeGenderToggle: document.getElementById('active-gender-toggle'),
   previewP1Sprite: document.getElementById('preview-p1-sprite'),
   previewP1Label: document.getElementById('preview-p1-label'),
+  previewP1Flag: document.getElementById('preview-p1-flag'),
   previewP2Sprite: document.getElementById('preview-p2-sprite'),
   previewP2Label: document.getElementById('preview-p2-label'),
+  previewP2Flag: document.getElementById('preview-p2-flag'),
   stageChips: document.getElementById('stage-chips'),
   scenarioList: document.getElementById('scenario-list'),
   btnRandom: document.getElementById('btn-random-setup'),
@@ -64,6 +78,7 @@ const els = {
   arenaP2Sprite: document.getElementById('arena-p2-sprite'),
   p1FloatDmg: document.getElementById('p1-float-dmg'),
   p2FloatDmg: document.getElementById('p2-float-dmg'),
+  projectileLayer: document.getElementById('projectile-layer'),
   battleCallout: document.getElementById('battle-callout'),
 
   meterHeatVal: document.getElementById('meter-heat-val'),
@@ -80,6 +95,13 @@ const els = {
   btnSendCustom: document.getElementById('btn-send-custom'),
   chatFinishBar: document.getElementById('chat-finish-bar'),
   btnViewReport: document.getElementById('btn-view-report'),
+
+  padUp: document.getElementById('pad-up'),
+  padDown: document.getElementById('pad-down'),
+  padLeft: document.getElementById('pad-left'),
+  padRight: document.getElementById('pad-right'),
+  padA: document.getElementById('pad-a'),
+  padB: document.getElementById('pad-b'),
 
   resP1Sprite: document.getElementById('res-p1-sprite'),
   resP2Sprite: document.getElementById('res-p2-sprite'),
@@ -114,8 +136,7 @@ function applySprite(el, signId, gender) {
   const idx = getSignIndex(signId);
   const col = idx % 4;
   const row = Math.floor(idx / 4);
-  const sheet = gender === 'male' ? './assets/zodiac-male-sheet.jpg' : './assets/zodiac-female-sheet.jpg';
-  el.style.backgroundImage = `url('${sheet}')`;
+  el.style.backgroundImage = `url('${state.sheets[gender]}')`;
   el.style.backgroundPosition = `${(col / 3) * 100}% ${(row / 2) * 100}%`;
 }
 
@@ -125,78 +146,77 @@ function switchScreen(name) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function renderGenderToggle(container, currentGender, onSelect) {
-  container.querySelectorAll('.gender-btn').forEach((btn) => {
-    btn.classList.toggle('selected', btn.dataset.gender === currentGender);
-    btn.onclick = () => onSelect(btn.dataset.gender);
-  });
-}
-
 function renderSetup() {
-  const buildGrid = (container, selectedId, gender, onSelect) => {
-    container.innerHTML = '';
-    ZODIAC_SIGNS.forEach((sign, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `zodiac-btn ${sign.id === selectedId ? 'selected' : ''}`;
+  // Slot switch (1P / 2P)
+  els.slotSwitch.querySelectorAll('.slot-btn').forEach((btn) => {
+    btn.classList.toggle('selected', btn.dataset.slot === state.activeSlot);
+    btn.onclick = () => {
+      state.activeSlot = btn.dataset.slot;
+      renderSetup();
+    };
+  });
 
-      const spriteDiv = document.createElement('div');
-      spriteDiv.className = 'sprite-box sprite-sm';
-      const col = idx % 4;
-      const row = Math.floor(idx / 4);
-      const sheet = gender === 'male' ? './assets/zodiac-male-sheet.jpg' : './assets/zodiac-female-sheet.jpg';
-      spriteDiv.style.backgroundImage = `url('${sheet}')`;
-      spriteDiv.style.backgroundPosition = `${(col / 3) * 100}% ${(row / 2) * 100}%`;
+  // Active gender toggle
+  const currentGender = state.activeSlot === 'p1' ? state.myGender : state.partnerGender;
+  els.activeGenderToggle.querySelectorAll('.gender-btn').forEach((btn) => {
+    btn.classList.toggle('selected', btn.dataset.gender === currentGender);
+    btn.onclick = () => {
+      if (state.activeSlot === 'p1') state.myGender = btn.dataset.gender;
+      else state.partnerGender = btn.dataset.gender;
+      renderSetup();
+    };
+  });
 
-      btn.innerHTML = `<span class="zodiac-symbol-badge">${sign.symbol}</span>`;
-      btn.appendChild(spriteDiv);
+  // Shared SF2 12-zodiac grid
+  els.sharedSignGrid.innerHTML = '';
+  ZODIAC_SIGNS.forEach((sign, idx) => {
+    const isP1 = sign.id === state.mySignId;
+    const isP2 = sign.id === state.partnerSignId;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    let selClass = '';
+    if (isP1 && isP2) selClass = 'selected-both';
+    else if (isP1) selClass = 'selected-p1';
+    else if (isP2) selClass = 'selected-p2';
+    btn.className = `zodiac-btn ${selClass}`;
 
-      const nameSpan = document.createElement('span');
-      nameSpan.className = 'zodiac-btn-name';
-      nameSpan.textContent = sign.name;
+    const gridGender = state.activeSlot === 'p1' ? state.myGender : state.partnerGender;
+    const spriteDiv = document.createElement('div');
+    spriteDiv.className = 'sprite-box sprite-sm';
+    const col = idx % 4;
+    const row = Math.floor(idx / 4);
+    spriteDiv.style.backgroundImage = `url('${state.sheets[gridGender]}')`;
+    spriteDiv.style.backgroundPosition = `${(col / 3) * 100}% ${(row / 2) * 100}%`;
 
-      const elSpan = document.createElement('span');
-      elSpan.className = 'zodiac-btn-el';
-      elSpan.textContent = sign.element;
+    btn.innerHTML = `<span class="zodiac-symbol-badge">${sign.symbol}</span>`;
+    if (isP1) btn.innerHTML += `<span class="cursor-tag p1">1P</span>`;
+    if (isP2) btn.innerHTML += `<span class="cursor-tag p2">2P</span>`;
+    btn.appendChild(spriteDiv);
 
-      btn.appendChild(nameSpan);
-      btn.appendChild(elSpan);
-      btn.addEventListener('click', () => onSelect(sign.id));
-      container.appendChild(btn);
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'zodiac-btn-name';
+    nameSpan.textContent = sign.name;
+    btn.appendChild(nameSpan);
+
+    btn.addEventListener('click', () => {
+      if (state.activeSlot === 'p1') state.mySignId = sign.id;
+      else state.partnerSignId = sign.id;
+      renderSetup();
     });
-  };
-
-  renderGenderToggle(els.myGenderToggle, state.myGender, (g) => {
-    state.myGender = g;
-    renderSetup();
-  });
-  renderGenderToggle(els.partnerGenderToggle, state.partnerGender, (g) => {
-    state.partnerGender = g;
-    renderSetup();
+    els.sharedSignGrid.appendChild(btn);
   });
 
-  buildGrid(els.mySignGrid, state.mySignId, state.myGender, (id) => {
-    state.mySignId = id;
-    renderSetup();
-  });
-  buildGrid(els.partnerSignGrid, state.partnerSignId, state.partnerGender, (id) => {
-    state.partnerSignId = id;
-    renderSetup();
-  });
-
+  // Update SF2 Showcase Portraits
   const mySign = getSignById(state.mySignId);
   const partnerSign = getSignById(state.partnerSignId);
-  const myGenderLabel = state.myGender === 'male' ? '♂' : '♀';
-  const partnerGenderLabel = state.partnerGender === 'male' ? '♂' : '♀';
-
-  els.mySignPreview.textContent = `${mySign.symbol} ${mySign.name} (${myGenderLabel})`;
-  els.partnerSignPreview.textContent = `${partnerSign.symbol} ${partnerSign.name} (${partnerGenderLabel})`;
-
   applySprite(els.previewP1Sprite, state.mySignId, state.myGender);
   applySprite(els.previewP2Sprite, state.partnerSignId, state.partnerGender);
   els.previewP1Label.textContent = `${mySign.symbol} ${mySign.name}`;
+  els.previewP1Flag.textContent = `${ELEMENT_ICON[mySign.element] || ''} ${mySign.element} ${state.myGender === 'male' ? '♂' : '♀'}`;
   els.previewP2Label.textContent = `${partnerSign.symbol} ${partnerSign.name}`;
+  els.previewP2Flag.textContent = `${ELEMENT_ICON[partnerSign.element] || ''} ${partnerSign.element} ${state.partnerGender === 'male' ? '♂' : '♀'}`;
 
+  // Stage chips
   els.stageChips.innerHTML = '';
   RELATIONSHIP_STAGES.forEach((st) => {
     const btn = document.createElement('button');
@@ -210,6 +230,7 @@ function renderSetup() {
     els.stageChips.appendChild(btn);
   });
 
+  // Scenarios
   els.scenarioList.innerHTML = '';
   SCENARIOS.forEach((sc) => {
     const btn = document.createElement('button');
@@ -253,27 +274,43 @@ function triggerCallout(text) {
   setTimeout(() => els.battleCallout.classList.add('hidden'), 1100);
 }
 
-function triggerAttackAnim(attacker, dmgText) {
+function launchDialogueProjectile(fromSide, text, onImpact) {
+  const proj = document.createElement('div');
+  proj.className = `dialogue-projectile ${fromSide === 'p1' ? 'from-p1' : 'from-p2'}`;
+  proj.textContent = `💬 ${text.slice(0, 14)}${text.length > 14 ? '…' : ''}`;
+  els.projectileLayer.appendChild(proj);
+
+  setTimeout(() => {
+    proj.remove();
+    if (onImpact) onImpact();
+  }, 460);
+}
+
+function triggerAttackAnim(attacker, dmgText, dialogueText) {
   if (attacker === 'p1') {
     els.arenaP1Wrap.classList.add('attack-right');
-    els.arenaP2Wrap.classList.add('hit-shake');
-    els.p2FloatDmg.textContent = dmgText;
-    els.p2FloatDmg.classList.remove('hidden');
-    setTimeout(() => {
-      els.arenaP1Wrap.classList.remove('attack-right');
-      els.arenaP2Wrap.classList.remove('hit-shake');
-      els.p2FloatDmg.classList.add('hidden');
-    }, 550);
+    setTimeout(() => els.arenaP1Wrap.classList.remove('attack-right'), 260);
+    launchDialogueProjectile('p1', dialogueText, () => {
+      els.arenaP2Wrap.classList.add('hit-shake');
+      els.p2FloatDmg.textContent = dmgText;
+      els.p2FloatDmg.classList.remove('hidden');
+      setTimeout(() => {
+        els.arenaP2Wrap.classList.remove('hit-shake');
+        els.p2FloatDmg.classList.add('hidden');
+      }, 480);
+    });
   } else {
     els.arenaP2Wrap.classList.add('attack-left');
-    els.arenaP1Wrap.classList.add('hit-shake');
-    els.p1FloatDmg.textContent = dmgText;
-    els.p1FloatDmg.classList.remove('hidden');
-    setTimeout(() => {
-      els.arenaP2Wrap.classList.remove('attack-left');
-      els.arenaP1Wrap.classList.remove('hit-shake');
-      els.p1FloatDmg.classList.add('hidden');
-    }, 550);
+    setTimeout(() => els.arenaP2Wrap.classList.remove('attack-left'), 260);
+    launchDialogueProjectile('p2', dialogueText, () => {
+      els.arenaP1Wrap.classList.add('hit-shake');
+      els.p1FloatDmg.textContent = dmgText;
+      els.p1FloatDmg.classList.remove('hidden');
+      setTimeout(() => {
+        els.arenaP1Wrap.classList.remove('hit-shake');
+        els.p1FloatDmg.classList.add('hidden');
+      }, 480);
+    });
   }
 }
 
@@ -332,6 +369,7 @@ function startChatSimulation() {
   const scenario = getScenarioById(state.scenarioId);
 
   state.round = 0;
+  state.cursorIndex = 0;
   state.heat = 30 + stage.tensionMod;
   state.cold = 20 + stage.coldMod;
   state.p1Hp = 100;
@@ -354,6 +392,7 @@ function startChatSimulation() {
   els.chatPartnerStatus.textContent = `2P ${partnerSign.symbol} ${partnerSign.name} 正在線上...`;
   els.chatRoundText.textContent = `1/${state.maxRounds}`;
   els.chatMessages.innerHTML = '';
+  els.projectileLayer.innerHTML = '';
   els.innerOsBanner.classList.add('hidden');
   els.chatControls.classList.remove('hidden');
   els.chatFinishBar.classList.add('hidden');
@@ -374,20 +413,48 @@ function startChatSimulation() {
 function renderRoundOptions() {
   const scenario = getScenarioById(state.scenarioId);
   const options = scenario.rounds[state.round] || [];
+  state.currentOptions = options;
+  if (state.cursorIndex >= options.length) state.cursorIndex = 0;
+
   els.chatRoundText.textContent = `${state.round + 1}/${state.maxRounds}`;
   els.replyOptions.innerHTML = '';
 
-  options.forEach((opt) => {
+  options.forEach((opt, i) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'reply-btn';
+    btn.className = `reply-btn ${i === state.cursorIndex ? 'cursor-active' : ''}`;
     btn.innerHTML = `
       <span class="reply-tag tone-${opt.tone}">${opt.tag}</span>
       <span>${escapeHtml(opt.text)}</span>
     `;
-    btn.addEventListener('click', () => handleUserReply(opt));
+    btn.addEventListener('mouseenter', () => {
+      state.cursorIndex = i;
+      updateCursorHighlight();
+    });
+    btn.addEventListener('click', () => {
+      state.cursorIndex = i;
+      handleUserReply(opt);
+    });
     els.replyOptions.appendChild(btn);
   });
+}
+
+function updateCursorHighlight() {
+  const buttons = els.replyOptions.querySelectorAll('.reply-btn');
+  buttons.forEach((b, i) => b.classList.toggle('cursor-active', i === state.cursorIndex));
+}
+
+function moveCursor(delta) {
+  if (state.isWaitingReply || state.currentOptions.length === 0) return;
+  const len = state.currentOptions.length;
+  state.cursorIndex = (state.cursorIndex + delta + len) % len;
+  updateCursorHighlight();
+}
+
+function fireSelectedOption() {
+  if (state.isWaitingReply || state.currentOptions.length === 0) return;
+  const opt = state.currentOptions[state.cursorIndex];
+  if (opt) handleUserReply(opt);
 }
 
 function classifyCustomText(text) {
@@ -421,7 +488,7 @@ function handleUserReply(choice) {
   updateMeters();
 
   const dmgLabel = choice.tone === 'cold' ? `+${choice.cold} ICE!` : choice.heat > 0 ? `-${p2Dmg} HP!` : 'HEAL +10';
-  triggerAttackAnim('p1', dmgLabel);
+  triggerAttackAnim('p1', dmgLabel, choice.text);
 
   if (choice.tone === 'attack') triggerCallout('CRITICAL HIT!');
   else if (choice.tone === 'cold') triggerCallout('ICE GUARD!');
@@ -445,7 +512,7 @@ function handleUserReply(choice) {
     const p1Dmg = choice.tone === 'soft' || choice.tone === 'rational' ? 6 : 24;
     state.p1Hp -= p1Dmg;
     updateMeters();
-    triggerAttackAnim('p2', `-${p1Dmg} HP!`);
+    triggerAttackAnim('p2', `-${p1Dmg} HP!`, replyText);
 
     els.chatPartnerStatus.textContent =
       state.cold >= 70
@@ -464,7 +531,7 @@ function handleUserReply(choice) {
       triggerCallout(`ROUND ${state.round + 1}!`);
       renderRoundOptions();
     }
-  }, 850);
+  }, 950);
 }
 
 function showFinalReport() {
@@ -509,6 +576,35 @@ function showFinalReport() {
   switchScreen('result');
 }
 
+// Gamepad & Keyboard Events
+els.padUp.addEventListener('click', () => moveCursor(-1));
+els.padLeft.addEventListener('click', () => moveCursor(-1));
+els.padDown.addEventListener('click', () => moveCursor(1));
+els.padRight.addEventListener('click', () => moveCursor(1));
+els.padA.addEventListener('click', fireSelectedOption);
+els.padB.addEventListener('click', () => {
+  if (state.isWaitingReply || state.currentOptions.length === 0) return;
+  state.cursorIndex = Math.floor(Math.random() * state.currentOptions.length);
+  updateCursorHighlight();
+  fireSelectedOption();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!screens.chat.classList.contains('active')) return;
+  if (document.activeElement === els.customReplyInput) return;
+  if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    moveCursor(-1);
+  } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    moveCursor(1);
+  } else if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    fireSelectedOption();
+  }
+});
+
+// Setup & Result Events
 els.btnRandom.addEventListener('click', () => {
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   state.mySignId = pick(ZODIAC_SIGNS).id;
@@ -570,7 +666,7 @@ els.btnCopyText.addEventListener('click', async () => {
     `💥 吵架破壞力：${r.damageScore}%（${r.verdictTitle}）`,
     `🧊 冷戰傾向：${r.coldScore}%（${r.coldTag}）`,
     `🕶️ 少甫老師毒舌評語：「${r.shaofuQuote}」`,
-    `#十二星座吵架模擬器 #熱血物語星座對戰`
+    `#十二星座吵架模擬器 #街頭霸王星座對戰`
   ].join('\n');
 
   try {
@@ -584,4 +680,21 @@ els.btnCopyText.addEventListener('click', async () => {
 els.btnReplaySame.addEventListener('click', startChatSimulation);
 els.btnResetAll.addEventListener('click', () => switchScreen('setup'));
 
+// Init: render immediately then swap in transparent-keyed sprite sheets
 renderSetup();
+Promise.all([
+  loadTransparentSheet('./assets/zodiac-male-sheet.jpg'),
+  loadTransparentSheet('./assets/zodiac-female-sheet.jpg')
+]).then(([maleDataUrl, femaleDataUrl]) => {
+  state.sheets.male = maleDataUrl;
+  state.sheets.female = femaleDataUrl;
+  renderSetup();
+  if (screens.chat.classList.contains('active')) {
+    applySprite(els.arenaP1Sprite, state.mySignId, state.myGender);
+    applySprite(els.arenaP2Sprite, state.partnerSignId, state.partnerGender);
+  }
+  if (screens.result.classList.contains('active')) {
+    applySprite(els.resP1Sprite, state.mySignId, state.myGender);
+    applySprite(els.resP2Sprite, state.partnerSignId, state.partnerGender);
+  }
+});
