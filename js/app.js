@@ -102,6 +102,8 @@ const els = {
   padRight: document.getElementById('pad-right'),
   padA: document.getElementById('pad-a'),
   padB: document.getElementById('pad-b'),
+  padSelect: document.getElementById('pad-select'),
+  padStart: document.getElementById('pad-start'),
 
   resP1Sprite: document.getElementById('res-p1-sprite'),
   resP2Sprite: document.getElementById('res-p2-sprite'),
@@ -576,18 +578,79 @@ function showFinalReport() {
   switchScreen('result');
 }
 
-// Gamepad & Keyboard Events
-els.padUp.addEventListener('click', () => moveCursor(-1));
-els.padLeft.addEventListener('click', () => moveCursor(-1));
-els.padDown.addEventListener('click', () => moveCursor(1));
-els.padRight.addEventListener('click', () => moveCursor(1));
-els.padA.addEventListener('click', fireSelectedOption);
-els.padB.addEventListener('click', () => {
-  if (state.isWaitingReply || state.currentOptions.length === 0) return;
-  state.cursorIndex = Math.floor(Math.random() * state.currentOptions.length);
-  updateCursorHighlight();
-  fireSelectedOption();
-});
+// Game Boy Physical Console Controls across all 3 screens
+function cycleActiveSign(delta) {
+  const id = state.activeSlot === 'p1' ? state.mySignId : state.partnerSignId;
+  const idx = getSignIndex(id);
+  const next = ZODIAC_SIGNS[(idx + delta + ZODIAC_SIGNS.length) % ZODIAC_SIGNS.length].id;
+  if (state.activeSlot === 'p1') state.mySignId = next;
+  else state.partnerSignId = next;
+  renderSetup();
+}
+
+function handlePadDirection(deltaRow, deltaCol) {
+  if (screens.setup.classList.contains('active')) {
+    cycleActiveSign(deltaRow * 4 + deltaCol);
+  } else if (screens.chat.classList.contains('active')) {
+    moveCursor(deltaRow !== 0 ? deltaRow : deltaCol);
+  }
+}
+
+function handlePadA() {
+  if (screens.setup.classList.contains('active')) {
+    startChatSimulation();
+  } else if (screens.chat.classList.contains('active')) {
+    if (!els.chatFinishBar.classList.contains('hidden')) {
+      showFinalReport();
+    } else {
+      fireSelectedOption();
+    }
+  } else if (screens.result.classList.contains('active')) {
+    startChatSimulation();
+  }
+}
+
+function handlePadB() {
+  if (screens.setup.classList.contains('active')) {
+    els.btnRandom.click();
+  } else if (screens.chat.classList.contains('active')) {
+    if (state.isWaitingReply || state.currentOptions.length === 0) return;
+    state.cursorIndex = Math.floor(Math.random() * state.currentOptions.length);
+    updateCursorHighlight();
+    fireSelectedOption();
+  } else if (screens.result.classList.contains('active')) {
+    switchScreen('setup');
+  }
+}
+
+function handlePadSelect() {
+  if (screens.setup.classList.contains('active')) {
+    state.activeSlot = state.activeSlot === 'p1' ? 'p2' : 'p1';
+    renderSetup();
+  } else {
+    switchScreen('setup');
+  }
+}
+
+function handlePadStart() {
+  if (screens.setup.classList.contains('active')) {
+    startChatSimulation();
+  } else if (screens.chat.classList.contains('active')) {
+    if (!els.chatFinishBar.classList.contains('hidden')) showFinalReport();
+    else fireSelectedOption();
+  } else if (screens.result.classList.contains('active')) {
+    startChatSimulation();
+  }
+}
+
+els.padUp.addEventListener('click', () => handlePadDirection(-1, 0));
+els.padDown.addEventListener('click', () => handlePadDirection(1, 0));
+els.padLeft.addEventListener('click', () => handlePadDirection(0, -1));
+els.padRight.addEventListener('click', () => handlePadDirection(0, 1));
+els.padA.addEventListener('click', handlePadA);
+els.padB.addEventListener('click', handlePadB);
+els.padSelect.addEventListener('click', handlePadSelect);
+els.padStart.addEventListener('click', handlePadStart);
 
 document.addEventListener('keydown', (e) => {
   if (!screens.chat.classList.contains('active')) return;
@@ -600,7 +663,7 @@ document.addEventListener('keydown', (e) => {
     moveCursor(1);
   } else if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
-    fireSelectedOption();
+    handlePadA();
   }
 });
 
