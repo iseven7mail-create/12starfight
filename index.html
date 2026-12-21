@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>《十二星座吵架模擬器》ARCADE EDITION｜熱血像素對戰</title>
-  <meta name="description" content="熱血物語 × 街頭霸王像素格鬥風！選擇男女十二星座、交往年資與導火線，進入街機聊天室實戰 K.O.！生成吵架破壞力、冷戰傾向、溝通盲點、和好攻略與少甫老師毒舌評語。" />
+  <meta name="description" content="熱血物語 × 街頭霸王像素格鬥風！選擇男女十二星座、交往年資與導火線，用遊戲手把出招對話攻擊對方！生成吵架破壞力、冷戰傾向、溝通盲點、和好攻略與少甫老師毒舌評語。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -21,65 +21,70 @@
         <span class="marquee-tag">12 ZODIAC FIGHTER II</span>
       </div>
       <h1 class="pixel-title">《十二星座吵架模擬器》</h1>
-      <p class="pixel-subtitle">熱血開戰 × 星座格鬥實測｜看誰先被 K.O. 或進入冰河期</p>
+      <p class="pixel-subtitle">街頭霸王選角 × 熱血對話攻擊｜手把出招 K.O. 對方</p>
     </header>
 
-    <!-- STEP 1: CHARACTER SELECT -->
+    <!-- STEP 1: STREET FIGHTER II PLAYER SELECT -->
     <main id="screen-setup" class="screen active">
-      <section class="pixel-panel select-panel">
-        <div class="panel-bar">
-          <span class="pixel-badge cyan">PLAYER SELECT</span>
-          <button id="btn-random-setup" class="pixel-btn btn-yellow btn-xs" type="button">🎲 RANDOM</button>
+      <section class="pixel-panel sf2-select-panel">
+        <!-- SF2 Top Bar -->
+        <div class="sf2-top-bar">
+          <span class="sf2-p-tag p1">1P</span>
+          <span class="sf2-header-text">PLAYER SELECT</span>
+          <span class="sf2-p-tag p2">2P</span>
         </div>
 
-        <!-- VS Preview Stage -->
-        <div class="vs-preview-stage">
-          <div class="preview-fighter p1">
-            <div class="preview-role-tag p1-tag">1P YOU</div>
-            <div id="preview-p1-sprite" class="sprite-box sprite-lg"></div>
-            <div id="preview-p1-label" class="preview-sign-name">♏ 天蠍座</div>
-          </div>
-          <div class="vs-emblem">VS</div>
-          <div class="preview-fighter p2">
-            <div class="preview-role-tag p2-tag">2P RIVAL</div>
-            <div id="preview-p2-sprite" class="sprite-box sprite-lg flip-x"></div>
-            <div id="preview-p2-label" class="preview-sign-name">♊ 雙子座</div>
-          </div>
-        </div>
-
-        <!-- P1 Select -->
-        <div class="select-block">
-          <div class="select-header">
-            <span class="select-title p1-color">▶ 1P 你的角色：<strong id="my-sign-preview">♏ 天蠍座</strong></span>
-            <div class="gender-toggle" id="my-gender-toggle">
-              <button type="button" class="gender-btn selected" data-gender="male">♂ 男</button>
-              <button type="button" class="gender-btn" data-gender="female">♀ 女</button>
+        <!-- SF2 Big Portraits + Constellation Map -->
+        <div class="sf2-showcase">
+          <div class="sf2-portrait-col p1">
+            <div class="sf2-portrait-frame p1">
+              <div id="preview-p1-sprite" class="sprite-box sprite-showcase"></div>
             </div>
+            <div id="preview-p1-label" class="sf2-fighter-name p1">♏ 天蠍座</div>
+            <div id="preview-p1-flag" class="sf2-flag-badge">💧 水象 ♂</div>
           </div>
-          <div id="my-sign-grid" class="zodiac-pixel-grid"></div>
-        </div>
 
-        <!-- P2 Select -->
-        <div class="select-block">
-          <div class="select-header">
-            <span class="select-title p2-color">▶ 2P 對方角色：<strong id="partner-sign-preview">♊ 雙子座</strong></span>
-            <div class="gender-toggle" id="partner-gender-toggle">
-              <button type="button" class="gender-btn" data-gender="male">♂ 男</button>
-              <button type="button" class="gender-btn selected" data-gender="female">♀ 女</button>
+          <div class="sf2-map-center">
+            <div class="sf2-world-map">
+              <div class="map-ping p1"></div>
+              <div class="map-ping p2"></div>
+              <span class="map-vs-text">VS</span>
             </div>
+            <button id="btn-random-setup" class="pixel-btn btn-yellow btn-xs" type="button">🎲 RANDOM</button>
           </div>
-          <div id="partner-sign-grid" class="zodiac-pixel-grid"></div>
+
+          <div class="sf2-portrait-col p2">
+            <div class="sf2-portrait-frame p2">
+              <div id="preview-p2-sprite" class="sprite-box sprite-showcase flip-x"></div>
+            </div>
+            <div id="preview-p2-label" class="sf2-fighter-name p2">♊ 雙子座</div>
+            <div id="preview-p2-flag" class="sf2-flag-badge">🌪️ 風象 ♀</div>
+          </div>
         </div>
 
-        <!-- Stage -->
+        <!-- Active Slot + Gender Bar -->
+        <div class="sf2-control-strip">
+          <div class="slot-switch" id="slot-switch">
+            <button type="button" class="slot-btn p1 selected" data-slot="p1">選擇 1P (你)</button>
+            <button type="button" class="slot-btn p2" data-slot="p2">選擇 2P (對方)</button>
+          </div>
+          <div class="gender-toggle" id="active-gender-toggle">
+            <button type="button" class="gender-btn selected" data-gender="male">♂ 男</button>
+            <button type="button" class="gender-btn" data-gender="female">♀ 女</button>
+          </div>
+        </div>
+
+        <!-- Shared SF2 12-Zodiac Grid -->
+        <div id="shared-sign-grid" class="sf2-zodiac-grid"></div>
+
+        <!-- Stage & Trigger -->
         <div class="select-block">
-          <div class="select-title">▶ 交往階段 / STAGE</div>
+          <div class="select-title">▶ STAGE：交往階段</div>
           <div class="chip-group" id="stage-chips"></div>
         </div>
 
-        <!-- Trigger -->
         <div class="select-block">
-          <div class="select-title">▶ 開戰導火線 / TRIGGER</div>
+          <div class="select-title">▶ TRIGGER：今天為什麼開戰？</div>
           <div class="scenario-list" id="scenario-list"></div>
         </div>
 
@@ -89,10 +94,9 @@
       </section>
     </main>
 
-    <!-- STEP 2: STREET FIGHTER ARENA + CHAT -->
+    <!-- STEP 2: STREET FIGHTER ARENA + GAMEPAD + CHAT -->
     <main id="screen-chat" class="screen">
       <section class="pixel-panel battle-panel">
-        <!-- Arcade Top Bar -->
         <div class="battle-top-nav">
           <button id="btn-back-setup" class="pixel-btn btn-dark btn-xs" type="button">◀ 換角</button>
           <div class="round-banner">ROUND <span id="chat-round-text">1/3</span></div>
@@ -124,9 +128,10 @@
           </div>
         </div>
 
-        <!-- Visual Pixel Arena -->
+        <!-- Visual Pixel Arena with Flying Dialogue Projectiles -->
         <div id="battle-stage" class="battle-stage">
           <div id="battle-callout" class="battle-callout hidden">FIGHT!</div>
+          <div id="projectile-layer" class="projectile-layer"></div>
           <div class="stage-fighters">
             <div id="arena-p1-wrap" class="arena-fighter p1">
               <div id="arena-p1-sprite" class="sprite-box sprite-arena"></div>
@@ -171,10 +176,36 @@
           <span id="inner-os-text"></span>
         </div>
 
-        <!-- Command / Reply Deck -->
+        <!-- Command List + Retro Gamepad -->
         <div id="chat-controls" class="chat-controls">
-          <div class="controls-label">⚡ COMMAND LIST — 選擇你的出招：</div>
+          <div class="controls-label">⚡ 用手把十字鍵選對話，按 [A] 發射對話攻擊！</div>
           <div id="reply-options" class="reply-options"></div>
+
+          <!-- Retro Arcade Gamepad -->
+          <div id="arcade-gamepad" class="arcade-gamepad">
+            <div class="dpad">
+              <button type="button" id="pad-up" class="dpad-btn up" title="上一個選項">▲</button>
+              <button type="button" id="pad-left" class="dpad-btn left" title="上一個選項">◀</button>
+              <div class="dpad-center"></div>
+              <button type="button" id="pad-right" class="dpad-btn right" title="下一個選項">▶</button>
+              <button type="button" id="pad-down" class="dpad-btn down" title="下一個選項">▼</button>
+            </div>
+            <div class="pad-mid-info">
+              <div class="pad-brand">STAR-PAD</div>
+              <div class="pad-hint">↑↓ 選招 ・ A 攻擊</div>
+            </div>
+            <div class="ab-buttons">
+              <div class="ab-wrap">
+                <button type="button" id="pad-b" class="ab-btn b-btn">B</button>
+                <span>隨機</span>
+              </div>
+              <div class="ab-wrap">
+                <button type="button" id="pad-a" class="ab-btn a-btn">A</button>
+                <span>攻擊!</span>
+              </div>
+            </div>
+          </div>
+
           <div class="custom-reply-row">
             <input id="custom-reply-input" type="text" maxlength="80" placeholder="或輸入自創必殺技台詞..." />
             <button id="btn-send-custom" class="pixel-btn btn-yellow btn-sm" type="button">出招!</button>
@@ -275,6 +306,7 @@
 
   <script defer src="./data/zodiac.js"></script>
   <script defer src="./data/scenarios.js"></script>
+  <script defer src="./js/spriteProcessor.js"></script>
   <script defer src="./js/analyzer.js"></script>
   <script defer src="./js/shareCard.js"></script>
   <script defer src="./js/app.js"></script>

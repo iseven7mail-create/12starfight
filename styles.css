@@ -213,82 +213,213 @@ body::before {
 .btn-sm { padding: 7px 12px; font-size: 0.85rem; }
 .btn-xs { padding: 5px 9px; font-size: 0.78rem; }
 
-/* Sprite Slicing (4 cols x 3 rows) */
+/* Sprite Slicing (4 cols x 3 rows, transparent background) */
 .sprite-box {
   background-repeat: no-repeat;
   background-size: 400% 300%;
   image-rendering: pixelated;
-  background-color: #0d0c1d;
+  background-color: transparent;
 }
 
 .flip-x {
   transform: scaleX(-1);
 }
 
-.sprite-sm { width: 58px; height: 58px; }
+.sprite-sm { width: 54px; height: 54px; }
 .sprite-md { width: 84px; height: 84px; }
-.sprite-lg { width: 96px; height: 96px; }
+.sprite-showcase { width: 108px; height: 108px; }
 .sprite-arena { width: 112px; height: 112px; }
 
-/* VS Preview Stage */
-.vs-preview-stage {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  padding: 12px 8px;
-  margin-bottom: 14px;
-  background: linear-gradient(180deg, #1b1638 0%, #0d0c1d 100%);
-  border: 2px solid var(--sf-yellow);
-  position: relative;
+/* SF2 PLAYER SELECT SCREEN */
+.sf2-select-panel {
+  background: linear-gradient(180deg, #102a7a 0%, #091540 55%, #0d0c1d 100%);
 }
 
-.preview-fighter {
+.sf2-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-family: 'Press Start 2P', monospace;
+}
+
+.sf2-p-tag {
+  font-size: 13px;
+  padding: 3px 8px;
+  border: 2px solid #000;
+  box-shadow: 2px 2px 0 #000;
+}
+
+.sf2-p-tag.p1 { background: #ef4444; color: #fff; }
+.sf2-p-tag.p2 { background: #facc15; color: #000; }
+
+.sf2-header-text {
+  font-size: 12px;
+  color: #fde047;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.sf2-showcase {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 6px;
+  background: rgba(6, 12, 42, 0.72);
+  border: 3px solid #60a5fa;
+  margin-bottom: 10px;
+}
+
+.sf2-portrait-col {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
 }
 
-.preview-fighter .sprite-box {
-  animation: pixelBob 0.72s steps(2, end) infinite;
+.sf2-portrait-frame {
+  padding: 4px;
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.35), transparent 72%);
 }
 
-.preview-fighter.p2 .sprite-box {
-  animation: pixelBobFlip 0.72s steps(2, end) 0.36s infinite;
+.sf2-portrait-frame.p2 {
+  background: radial-gradient(circle, rgba(251, 113, 133, 0.35), transparent 72%);
 }
 
-@keyframes pixelBob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+.sf2-portrait-col .sprite-box {
+  animation: pixelBob 0.7s steps(2, end) infinite;
+  filter: drop-shadow(0 5px 0 rgba(0, 0, 0, 0.65));
 }
 
-@keyframes pixelBobFlip {
-  0%, 100% { transform: scaleX(-1) translateY(0); }
-  50% { transform: scaleX(-1) translateY(-4px); }
+.sf2-portrait-col.p2 .sprite-box {
+  animation: pixelBobFlip 0.7s steps(2, end) 0.35s infinite;
 }
 
-.preview-role-tag {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 9px;
-  padding: 2px 6px;
-}
-
-.p1-tag { background: var(--p1-color); color: #000; }
-.p2-tag { background: var(--p2-color); color: #000; }
-
-.preview-sign-name {
-  font-size: 0.92rem;
+.sf2-fighter-name {
+  font-size: 0.95rem;
   font-weight: 900;
-  color: #fff;
-  text-shadow: 1px 1px 0 #000;
+  text-shadow: 2px 2px 0 #000;
 }
 
-.vs-emblem {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 1.5rem;
-  color: var(--sf-yellow);
-  text-shadow: 3px 3px 0 #dc2626;
+.sf2-fighter-name.p1 { color: #93c5fd; }
+.sf2-fighter-name.p2 { color: #fda4af; }
+
+.sf2-flag-badge {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  background: #090814;
+  border: 2px solid #475569;
+  color: #fde047;
 }
+
+.sf2-map-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.sf2-world-map {
+  position: relative;
+  width: 96px;
+  height: 64px;
+  background:
+    radial-gradient(circle at 30% 45%, #22c55e 0 14px, transparent 15px),
+    radial-gradient(circle at 68% 38%, #22c55e 0 18px, transparent 19px),
+    radial-gradient(circle at 75% 70%, #22c55e 0 8px, transparent 9px),
+    linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%);
+  border: 2px solid #facc15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 0 #000;
+}
+
+.map-ping {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #fff;
+  animation: coinBlink 0.8s steps(2, start) infinite;
+}
+
+.map-ping.p1 { top: 18px; left: 22px; background: #ef4444; }
+.map-ping.p2 { top: 24px; right: 20px; background: #facc15; }
+
+.map-vs-text {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  color: #facc15;
+  text-shadow: 2px 2px 0 #dc2626;
+}
+
+.sf2-control-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.slot-switch {
+  display: inline-flex;
+  border: 2px solid #000;
+  background: #090814;
+}
+
+.slot-btn {
+  padding: 5px 10px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.slot-btn.p1.selected { background: #ef4444; color: #fff; }
+.slot-btn.p2.selected { background: #facc15; color: #000; }
+
+.sf2-zodiac-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.zodiac-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 2px;
+  background: rgba(10, 22, 70, 0.85);
+  border: 3px solid #334155;
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.zodiac-btn:hover { border-color: #38bdf8; }
+.zodiac-btn.selected-p1 { border-color: #ef4444; box-shadow: 0 0 0 2px #ef4444 inset; }
+.zodiac-btn.selected-p2 { border-color: #facc15; box-shadow: 0 0 0 2px #facc15 inset; }
+.zodiac-btn.selected-both {
+  border-color: #facc15;
+  box-shadow: 0 0 0 2px #ef4444 inset;
+}
+
+.cursor-tag {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  padding: 2px 3px;
+  z-index: 2;
+}
+.cursor-tag.p1 { background: #ef4444; color: #fff; }
+.cursor-tag.p2 { background: #facc15; color: #000; top: auto; bottom: 22px; }
 
 /* Select Blocks */
 .select-block {
@@ -364,6 +495,16 @@ body::before {
   border-color: var(--sf-yellow);
   background: #231f4a;
   box-shadow: 0 0 0 2px var(--sf-yellow) inset;
+}
+
+@keyframes pixelBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes pixelBobFlip {
+  0%, 100% { transform: scaleX(-1) translateY(0); }
+  50% { transform: scaleX(-1) translateY(-4px); }
 }
 
 .zodiac-symbol-badge {
@@ -604,6 +745,53 @@ body::before {
   white-space: nowrap;
 }
 
+/* Flying Dialogue-Attack Projectiles */
+.projectile-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+}
+
+.dialogue-projectile {
+  position: absolute;
+  top: 54%;
+  max-width: 190px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #fff;
+  border: 2px solid #fde047;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.8), 3px 3px 0 #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dialogue-projectile.from-p1 {
+  background: linear-gradient(90deg, #0284c7, #f43f5e);
+  left: 95px;
+  animation: flyRight 0.48s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+.dialogue-projectile.from-p2 {
+  background: linear-gradient(90deg, #9333ea, #ef4444);
+  right: 95px;
+  animation: flyLeft 0.48s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes flyRight {
+  0% { transform: translate(0, -50%) scale(0.8); opacity: 1; }
+  80% { transform: translate(230px, -50%) scale(1.1); opacity: 1; }
+  100% { transform: translate(260px, -50%) scale(1.4); opacity: 0; }
+}
+
+@keyframes flyLeft {
+  0% { transform: translate(0, -50%) scale(0.8); opacity: 1; }
+  80% { transform: translate(-230px, -50%) scale(1.1); opacity: 1; }
+  100% { transform: translate(-260px, -50%) scale(1.4); opacity: 0; }
+}
+
 .stage-fighters {
   position: relative;
   z-index: 2;
@@ -815,17 +1003,122 @@ body::before {
   align-items: center;
 }
 
-.reply-btn:hover {
+.reply-btn:hover,
+.reply-btn.cursor-active {
   border-color: var(--sf-yellow);
   background: linear-gradient(180deg, #352f6e 0%, #231f4a 100%);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.35), 0 4px 0 #000;
 }
 
-.reply-btn:hover::before {
+.reply-btn:hover::before,
+.reply-btn.cursor-active::before {
   content: '▶';
   color: var(--sf-yellow);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   flex-shrink: 0;
+  animation: coinBlink 0.7s steps(2, start) infinite;
 }
+
+/* Retro Arcade Gamepad */
+.arcade-gamepad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+  border: 4px solid #1e293b;
+  border-radius: 18px;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -4px 0 rgba(15, 23, 42, 0.35),
+    0 6px 0 #000;
+  color: #0f172a;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 28px);
+  grid-template-rows: repeat(3, 26px);
+  gap: 0;
+}
+
+.dpad-btn {
+  background: #1e293b;
+  color: #94a3b8;
+  border: 2px solid #000;
+  font-size: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dpad-btn:active {
+  background: #334155;
+  color: #fde047;
+}
+
+.dpad-btn.up { grid-column: 2; grid-row: 1; }
+.dpad-btn.left { grid-column: 1; grid-row: 2; }
+.dpad-center { grid-column: 2; grid-row: 2; background: #1e293b; }
+.dpad-btn.right { grid-column: 3; grid-row: 2; }
+.dpad-btn.down { grid-column: 2; grid-row: 3; }
+
+.pad-mid-info {
+  text-align: center;
+}
+
+.pad-brand {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: #dc2626;
+  margin-bottom: 4px;
+}
+
+.pad-hint {
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #334155;
+}
+
+.ab-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.ab-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: #1e293b;
+}
+
+.ab-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 3px solid #000;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  color: #fff;
+  cursor: pointer;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.45),
+    0 4px 0 #000;
+}
+
+.ab-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #000;
+}
+
+.ab-btn.b-btn { background: #2563eb; }
+.ab-btn.a-btn { background: #dc2626; }
 
 .reply-btn:active {
   transform: translateY(3px);
