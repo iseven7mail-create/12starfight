@@ -729,6 +729,8 @@ els.btnCopyText.addEventListener('click', async () => {
     `💥 吵架破壞力：${r.damageScore}%（${r.verdictTitle}）`,
     `🧊 冷戰傾向：${r.coldScore}%（${r.coldTag}）`,
     `🕶️ 少甫老師毒舌評語：「${r.shaofuQuote}」`,
+    `💬 找少甫老師官方 LINE：https://lin.ee/o7Mjj3o`,
+    `🌐 少甫老師網站：https://selfus.wordpress.com`,
     `#十二星座吵架模擬器 #街頭霸王星座對戰`
   ].join('\n');
 
