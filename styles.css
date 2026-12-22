@@ -1652,6 +1652,51 @@ body::before {
   line-height: 1.65;
 }
 
+.shaofu-links {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.shaofu-links a {
+  text-decoration: none;
+}
+
+.btn-line {
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+  border-color: #000;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.lcd-footer {
+  margin-top: 14px;
+  padding: 10px 8px 4px;
+  border-top: 2px dashed rgba(165, 180, 252, 0.35);
+  text-align: center;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.lcd-footer-links {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.lcd-footer-links a {
+  color: var(--sf-yellow);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.lcd-footer-links a:hover {
+  text-decoration: underline;
+}
+
 .share-title {
   font-size: 0.9rem;
   font-weight: 700;
